@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>라면 타이머 · 별도 연습용</title>
+<style>
+:root{font-family:system-ui,-apple-system,'Noto Sans KR',sans-serif;color:#27323e;background:#fff7eb}*{box-sizing:border-box}body{margin:0;padding:22px;display:grid;min-height:100vh;place-items:center}.wrap{width:min(550px,100%);padding:32px;border-radius:28px;background:white;box-shadow:0 12px 40px #a65a1220}h1{font-size:2rem;margin:0 0 10px}.small{color:#637384}.clock{font-size:clamp(4rem,20vw,6.5rem);font-variant-numeric:tabular-nums;text-align:center;font-weight:800;margin:15px 0;color:#dc753a}.row{display:flex;gap:10px;flex-wrap:wrap}button,select{font:inherit;padding:12px 18px;border:2px solid #e0e2e6;border-radius:13px;background:#f7fafc;color:#27323e}select{width:100%;margin:10px 0}button{flex:1;cursor:pointer;font-weight:700}button.primary{background:#f28f55;color:#fff;border-color:#f28f55}button:focus-visible,select:focus-visible{outline:3px solid #278776}ul{padding-left:22px}.note{font-size:.87rem;color:#657387;border-top:1px solid #e9e9e9;padding-top:16px;margin-top:20px}
+</style>
+</head>
+<body><main class="wrap">
+<h1>🍜 라면 타이머</h1><p class="small">라면이 익는 시간을 직접 확인하세요.</p>
+<label for="kind">라면 종류</label><select id="kind"><option value="180">일반 라면 · 3분</option><option value="240">굵은 면 · 4분</option><option value="300">떡라면 · 5분</option></select>
+<div id="clock" role="timer" aria-live="off" class="clock">03:00</div>
+<div class="row"><button class="primary" id="start">시작</button><button id="reset">초기화</button></div>
+<p id="status" class="small" role="status">준비됐습니다.</p><h2>내 기록</h2><ul id="logs"></ul>
+<p class="note">이 파일은 5부 독립 학습용 예시입니다. 다른 책 저자가 9장에서 만든 앱을 대체하지 않습니다. 기록은 이 브라우저에만 저장됩니다.</p>
+</main>
+<script>
+(()=>{const kind=document.querySelector('#kind'),clock=document.querySelector('#clock'),start=document.querySelector('#start'),reset=document.querySelector('#reset'),status=document.querySelector('#status'),logs=document.querySelector('#logs');let remaining=Number(kind.value),tick=null;const key='ramen-vibe-part5-demo-logs';
+const fmt=n=>`${String(Math.floor(n/60)).padStart(2,'0')}:${String(n%60).padStart(2,'0')}`;
+function draw(){clock.textContent=fmt(remaining);start.textContent=tick?'일시정지':'시작';}
+function showLogs(){let arr=[];try{arr=JSON.parse(localStorage.getItem(key)||'[]');if(!Array.isArray(arr))arr=[]}catch{}logs.textContent='';if(!arr.length){const li=document.createElement('li');li.textContent='아직 기록이 없습니다.';logs.append(li)}for(const s of arr.slice(0,5)){const li=document.createElement('li');li.textContent=s;logs.append(li)}}
+function stop(){if(tick){clearInterval(tick);tick=null}draw()}
+function finish(){stop();remaining=0;draw();status.textContent='완료! 라면이 다 익었습니다.';let arr=[];try{arr=JSON.parse(localStorage.getItem(key)||'[]')}catch{};if(!Array.isArray(arr))arr=[];arr.unshift(`${new Date().toLocaleString('ko-KR')} · ${kind.selectedOptions[0].textContent}`);try{localStorage.setItem(key,JSON.stringify(arr.slice(0,20)))}catch{}showLogs();try{const C=window.AudioContext||window.webkitAudioContext;if(C){const ac=new C();const o=ac.createOscillator();const g=ac.createGain();o.connect(g);g.connect(ac.destination);o.frequency.value=880;g.gain.value=.03;o.start();o.stop(ac.currentTime+.25);o.onended=()=>ac.close()}}catch{}}
+start.addEventListener('click',()=>{if(tick){stop();status.textContent='잠시 멈췄습니다.';return;}if(remaining===0)remaining=Number(kind.value);status.textContent='시간을 재고 있습니다.';tick=setInterval(()=>{remaining-=1;if(remaining<=0){finish()}else{draw()}},1000);draw()});
+reset.addEventListener('click',()=>{stop();remaining=Number(kind.value);status.textContent='시간을 초기화했습니다.';draw()});
+kind.addEventListener('change',()=>{stop();remaining=Number(kind.value);status.textContent='라면 종류를 바꿨습니다.';draw()});draw();showLogs();})();
+</script>
+</body></html>
